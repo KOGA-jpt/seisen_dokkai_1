@@ -3,40 +3,312 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ショートショート「誘拐」語彙カードと読みクイズ</title>
+<title>ショートショート「誘拐」語彙練習</title>
 <style>
-  :root { --bg:#f6f7fb; --card:#fff; --ink:#202124; --muted:#5f6368; --line:#dadce0; --accent:#2f5fd0; --accent2:#e8f0fe; --ok:#188038; --ng:#d93025; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:"UD Digi Kyokasho N-R","UD デジタル 教科書体 N-R","Hiragino Sans","Yu Gothic",system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; }
-  header { padding:18px 14px 12px; text-align:center; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
-  h1 { margin:0; font-size:1.25rem; line-height:1.35; } .sub { margin-top:4px; color:var(--muted); font-size:.9rem; }
-  main { max-width:900px; margin:0 auto; padding:14px; }
-  .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
-  .tabBtn, button { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:12px 10px; font-weight:700; font-size:1rem; cursor:pointer; }
-  .tabBtn.active { background:var(--accent); border-color:var(--accent); color:white; } .panel { display:none; } .panel.active { display:block; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px; box-shadow:0 4px 14px rgba(0,0,0,.05); }
-  .counter { color:var(--muted); font-weight:700; margin-bottom:8px; } .word { font-size:2.35rem; text-align:center; font-weight:800; margin:16px 0 8px; }
-  .reading { text-align:center; font-size:1.35rem; color:var(--accent); font-weight:800; margin-bottom:12px; }
-  .meaning { background:#f8fafd; border:1px solid var(--line); border-radius:14px; padding:12px; margin:10px 0; }
-  .langs { display:grid; gap:8px; margin-top:12px; } .langRow { display:grid; grid-template-columns:7.5em 1fr; gap:8px; align-items:start; border-bottom:1px dashed var(--line); padding-bottom:8px; }
-  .label { color:var(--muted); font-weight:700; } .controls { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
-  .primary { background:var(--accent); color:white; border-color:var(--accent); } .ghost { background:var(--accent2); border-color:var(--accent2); color:var(--accent); } .hidden { display:none; }
-  input[type="text"] { width:100%; font-size:1.35rem; padding:12px; border:2px solid var(--line); border-radius:14px; margin:12px 0; }
-  .result { font-size:1.05rem; font-weight:700; margin-top:8px; min-height:1.8em; } .ok { color:var(--ok); } .ng { color:var(--ng); } .small { color:var(--muted); font-size:.92rem; }
-  .listTools { display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:10px; } #search { font-size:1rem; margin:0; }
-  table { width:100%; border-collapse:collapse; background:var(--card); font-size:.92rem; } th,td { border:1px solid var(--line); padding:8px; vertical-align:top; } th { background:#f1f3f4; white-space:nowrap; } td:nth-child(4) { min-width:16em; }
-  .tableWrap { overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:var(--card); }
-  @media (max-width:640px) { header { position:static; } h1 { font-size:1.05rem; } .tabs { grid-template-columns:1fr; } .word { font-size:2rem; } .controls { grid-template-columns:1fr; } .langRow { grid-template-columns:6em 1fr; } main { padding:10px; } }
+  :root {
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --ink: #202124;
+    --muted: #5f6368;
+    --line: #dadce0;
+    --accent: #2f5fd0;
+    --accent2: #e8f0fe;
+    --ok: #188038;
+    --ng: #d93025;
+    --warn: #fff7e0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "UD Digi Kyokasho N-R", "UD デジタル 教科書体 N-R", "Yu Gothic", "Hiragino Sans", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 12px 12px;
+    text-align: center;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.22rem;
+    line-height: 1.35;
+  }
+  .sub {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: .9rem;
+  }
+  main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    padding: 8px 0;
+    z-index: 5;
+  }
+  button, .tabBtn {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 10px 9px;
+    font-weight: 700;
+    font-size: .98rem;
+    cursor: pointer;
+  }
+  .tabBtn.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .notice {
+    background: var(--warn);
+    border: 1px solid #f3d48b;
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: .95rem;
+  }
+  .toolrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .toolrow button {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: var(--accent);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+  }
+  details.flash {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0,0,0,.04);
+  }
+  details.flash[open] {
+    border-color: #b8c7f4;
+  }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 14px;
+    min-height: 76px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .summaryInner {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+  }
+  .no {
+    color: var(--muted);
+    font-weight: 800;
+    min-width: 2.2em;
+  }
+  .word {
+    font-size: 1.45rem;
+    font-weight: 800;
+    flex: 1;
+  }
+  .tap {
+    color: var(--accent);
+    font-weight: 800;
+    font-size: .85rem;
+    white-space: nowrap;
+  }
+  .answer {
+    border-top: 1px solid var(--line);
+    padding: 0 14px 14px;
+  }
+  .reading {
+    font-size: 1.25rem;
+    color: var(--accent);
+    font-weight: 800;
+    margin: 10px 0 8px;
+  }
+  .easy {
+    background: #f8fafd;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 9px;
+    margin-bottom: 9px;
+  }
+  .langs {
+    display: grid;
+    gap: 6px;
+    font-size: .94rem;
+  }
+  .langRow {
+    display: grid;
+    grid-template-columns: 4.9em 1fr;
+    gap: 7px;
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 5px;
+  }
+  .label {
+    color: var(--muted);
+    font-weight: 800;
+  }
+  .quizList {
+    display: grid;
+    gap: 10px;
+  }
+  .quizItem {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.04);
+  }
+  .quizTop {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+  .quizWord {
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+  .quizControls {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  input[type="text"] {
+    width: 100%;
+    font-size: 1.05rem;
+    padding: 10px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+  }
+  .miniBtn {
+    padding: 9px 10px;
+    white-space: nowrap;
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: var(--accent);
+  }
+  .result {
+    min-height: 1.4em;
+    font-weight: 800;
+    margin-top: 7px;
+  }
+  .ok { color: var(--ok); }
+  .ng { color: var(--ng); }
+  .hint, .answerLine {
+    margin-top: 7px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f8fafd;
+    border: 1px solid var(--line);
+  }
+  .hidden { display: none; }
+  #search {
+    font-size: 1rem;
+    margin-bottom: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    font-size: .9rem;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 7px;
+    vertical-align: top;
+  }
+  th {
+    background: #f1f3f4;
+    white-space: nowrap;
+  }
+  .tableWrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+  }
+  @media (max-width: 680px) {
+    h1 { font-size: 1.05rem; }
+    .tabs { grid-template-columns: 1fr; position: static; }
+    main { padding: 10px; }
+    .grid { grid-template-columns: 1fr; }
+    .quizControls { grid-template-columns: 1fr 1fr; }
+    .quizControls input { grid-column: 1 / -1; }
+    .word { font-size: 1.35rem; }
+  }
 </style>
 </head>
 <body>
-<header><h1>ショートショート「誘拐」語彙カードと読みクイズ</h1><div class="sub">読み・やさしい日本語・繁体字・簡体字・韓国語・タイ語</div></header>
+<header>
+  <h1>ショートショート「誘拐」語彙練習</h1>
+  <div class="sub">語彙カード・漢字の読みクイズ・語彙リスト</div>
+</header>
+
 <main>
-  <div class="tabs"><button class="tabBtn active" data-tab="cards">語彙カード</button><button class="tabBtn" data-tab="quiz">読みクイズ</button><button class="tabBtn" data-tab="list">語彙リスト</button></div>
-  <section id="cards" class="panel active"><div class="card"><div class="counter" id="cardCounter"></div><div class="word" id="cardWord"></div><div id="cardAnswer" class="hidden"><div class="reading" id="cardReading"></div><div class="meaning" id="cardEasy"></div><div class="langs"><div class="langRow"><div class="label">繁体字</div><div id="cardTw"></div></div><div class="langRow"><div class="label">簡体字</div><div id="cardCn"></div></div><div class="langRow"><div class="label">韓国語</div><div id="cardKo"></div></div><div class="langRow"><div class="label">タイ語</div><div id="cardTh"></div></div></div></div><div class="controls"><button class="primary" id="showCard">答えを見る</button><button class="ghost" id="nextCard">次のカードへ</button></div></div></section>
-  <section id="quiz" class="panel"><div class="card"><div class="counter" id="quizCounter"></div><div class="small">次の漢字の読みを「ひらがな」で入力してください。</div><div class="word" id="quizWord"></div><input type="text" id="quizInput" placeholder="よみを入力"><div class="controls"><button class="primary" id="checkQuiz">答えを見る</button><button class="ghost" id="nextQuiz" disabled>次の問題へ</button></div><div class="result" id="quizResult"></div><div id="quizAnswer" class="hidden"><div class="reading" id="quizReading"></div><div class="meaning" id="quizEasy"></div></div></div></section>
-  <section id="list" class="panel"><div class="listTools"><input type="text" id="search" placeholder="語彙・読み・意味・翻訳を検索"></div><div class="tableWrap"><table><thead><tr><th>No.</th><th>語彙</th><th>読み</th><th>やさしい日本語</th><th>繁体字</th><th>簡体字</th><th>韓国語</th><th>タイ語</th></tr></thead><tbody id="listBody"></tbody></table></div></section>
+  <div class="tabs">
+    <button class="tabBtn active" data-tab="cards">語彙カード</button>
+    <button class="tabBtn" data-tab="quiz">漢字の読みクイズ</button>
+    <button class="tabBtn" data-tab="list">語彙リスト</button>
+  </div>
+
+  <section id="cards" class="panel active">
+    <div class="notice">カードをタップすると、読み・意味・翻訳が開きます。もう一度タップすると閉じます。</div>
+    <div class="toolrow">
+      <button id="openAllCards">すべて開く</button>
+      <button id="closeAllCards">すべて閉じる</button>
+    </div>
+    <div id="cardGrid" class="grid"></div>
+  </section>
+
+  <section id="quiz" class="panel">
+    <div class="notice">読みを入力して「答えを見る」を押してください。「ヒント」を押すと、やさしい日本語の意味が出ます。</div>
+    <div class="toolrow">
+      <button id="showAllQuizAnswers">すべて答えを出す</button>
+      <button id="hideAllQuizAnswers">すべて答えを隠す</button>
+      <button id="clearQuiz">入力を消す</button>
+    </div>
+    <div id="quizList" class="quizList"></div>
+  </section>
+
+  <section id="list" class="panel">
+    <input type="text" id="search" placeholder="語彙・読み・意味・翻訳を検索">
+    <div class="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th><th>語彙</th><th>読み</th><th>やさしい日本語</th><th>繁体字</th><th>簡体字</th><th>韓国語</th><th>タイ語</th>
+          </tr>
+        </thead>
+        <tbody id="listBody"></tbody>
+      </table>
+    </div>
+  </section>
 </main>
+
 <script>
 const vocab = [
   {
@@ -520,17 +792,156 @@ const vocab = [
     "th": "คนชั่ว / คนร้าย"
   }
 ];
-let cardIndex=0, quizIndex=0, answered=false; const $=id=>document.getElementById(id);
-document.querySelectorAll('.tabBtn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tabBtn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));btn.classList.add('active');$(btn.dataset.tab).classList.add('active');}));
-function renderCard(){const v=vocab[cardIndex];$('cardCounter').textContent=`${v.no} / ${vocab.length}`;$('cardWord').textContent=v.word;$('cardReading').textContent=v.reading;$('cardEasy').textContent=v.easy;$('cardTw').textContent=v.zh_tw;$('cardCn').textContent=v.zh_cn;$('cardKo').textContent=v.ko;$('cardTh').textContent=v.th;$('cardAnswer').classList.add('hidden');$('showCard').textContent='答えを見る';}
-$('showCard').addEventListener('click',()=>{$('cardAnswer').classList.toggle('hidden');$('showCard').textContent=$('cardAnswer').classList.contains('hidden')?'答えを見る':'答えを隠す';});
-$('nextCard').addEventListener('click',()=>{cardIndex=(cardIndex+1)%vocab.length;renderCard();});
-function renderQuiz(){const v=vocab[quizIndex];answered=false;$('quizCounter').textContent=`${v.no} / ${vocab.length}`;$('quizWord').textContent=v.word;$('quizInput').value='';$('quizResult').textContent='';$('quizResult').className='result';$('quizAnswer').classList.add('hidden');$('quizReading').textContent='';$('quizEasy').textContent='';$('nextQuiz').disabled=true;$('quizInput').focus();}
-function normalize(s){return s.trim().replace(/\s+/g,'').replace(/[ァ-ン]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));}
-$('checkQuiz').addEventListener('click',()=>{const v=vocab[quizIndex];const input=normalize($('quizInput').value);if(!input){$('quizResult').textContent='読みを入力してから答えを見てください。';$('quizResult').className='result ng';return;}if(input===normalize(v.reading)){$('quizResult').textContent='正解です。';$('quizResult').className='result ok';}else{$('quizResult').textContent='答えを確認しましょう。';$('quizResult').className='result ng';}$('quizReading').textContent=`読み：${v.reading}`;$('quizEasy').textContent=v.easy;$('quizAnswer').classList.remove('hidden');$('nextQuiz').disabled=false;answered=true;});
-$('nextQuiz').addEventListener('click',()=>{if(!answered)return;quizIndex=(quizIndex+1)%vocab.length;renderQuiz();});$('quizInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('checkQuiz').click();});
-function renderList(filter=''){const q=filter.trim().toLowerCase();const rows=vocab.filter(v=>[v.no,v.word,v.reading,v.easy,v.zh_tw,v.zh_cn,v.ko,v.th].join(' ').toLowerCase().includes(q)).map(v=>`<tr><td>${v.no}</td><td><strong>${v.word}</strong></td><td>${v.reading}</td><td>${v.easy}</td><td>${v.zh_tw}</td><td>${v.zh_cn}</td><td>${v.ko}</td><td>${v.th}</td></tr>`).join('');$('listBody').innerHTML=rows;}
-$('search').addEventListener('input',e=>renderList(e.target.value));renderCard();renderQuiz();renderList();
+
+const $ = (id) => document.getElementById(id);
+
+document.querySelectorAll('.tabBtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tabBtn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.tab).classList.add('active');
+  });
+});
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderCards() {
+  $("cardGrid").innerHTML = vocab.map((v, i) => `
+    <details class="flash">
+      <summary>
+        <div class="summaryInner">
+          <span class="no">${v.no}</span>
+          <span class="word">${escapeHTML(v.word)}</span>
+          <span class="tap">タップ</span>
+        </div>
+      </summary>
+      <div class="answer">
+        <div class="reading">${escapeHTML(v.reading)}</div>
+        <div class="easy">${escapeHTML(v.easy)}</div>
+        <div class="langs">
+          <div class="langRow"><div class="label">繁体字</div><div>${escapeHTML(v.zh_tw)}</div></div>
+          <div class="langRow"><div class="label">簡体字</div><div>${escapeHTML(v.zh_cn)}</div></div>
+          <div class="langRow"><div class="label">韓国語</div><div>${escapeHTML(v.ko)}</div></div>
+          <div class="langRow"><div class="label">タイ語</div><div>${escapeHTML(v.th)}</div></div>
+        </div>
+      </div>
+    </details>
+  `).join("");
+}
+
+function normalize(s) {
+  return String(s).trim().replace(/\s+/g, "").replace(/[ァ-ン]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+
+function firstHiragana(reading) {
+  const normalized = normalize(reading);
+  const m = normalized.match(/[ぁ-ん]/);
+  return m ? m[0] : normalized.slice(0, 1);
+}
+
+function renderQuiz() {
+  $("quizList").innerHTML = vocab.map((v, i) => `
+    <div class="quizItem" data-index="${i}">
+      <div class="quizTop">
+        <span class="no">${v.no}</span>
+        <span class="quizWord">${escapeHTML(v.word)}</span>
+      </div>
+      <div class="quizControls">
+        <input type="text" class="quizInput" placeholder="読みをひらがなで入力">
+        <button class="miniBtn checkBtn">答えを見る</button>
+        <button class="miniBtn hintBtn">ヒント</button>
+      </div>
+      <div class="result"></div>
+      <div class="hint hidden">ヒント：読みの最初のひらがなは「<strong>${escapeHTML(firstHiragana(v.reading))}</strong>」です。<br>意味：${escapeHTML(v.easy)}</div>
+      <div class="answerLine hidden">読み：<strong>${escapeHTML(v.reading)}</strong></div>
+    </div>
+  `).join("");
+
+  document.querySelectorAll(".quizItem").forEach(item => {
+    const idx = Number(item.dataset.index);
+    const v = vocab[idx];
+    const input = item.querySelector(".quizInput");
+    const result = item.querySelector(".result");
+    const answerLine = item.querySelector(".answerLine");
+    const hint = item.querySelector(".hint");
+
+    item.querySelector(".checkBtn").addEventListener("click", () => {
+      const val = normalize(input.value);
+      answerLine.classList.remove("hidden");
+      if (!val) {
+        result.textContent = "読みを入力してから確認しましょう。";
+        result.className = "result ng";
+      } else if (val === normalize(v.reading)) {
+        result.textContent = "正解です。";
+        result.className = "result ok";
+      } else {
+        result.textContent = "答えを確認しましょう。";
+        result.className = "result ng";
+      }
+    });
+
+    item.querySelector(".hintBtn").addEventListener("click", () => {
+      hint.classList.toggle("hidden");
+    });
+
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") item.querySelector(".checkBtn").click();
+    });
+  });
+}
+
+function renderList(filter = "") {
+  const q = filter.trim().toLowerCase();
+  const rows = vocab.filter(v => {
+    const hay = [v.no, v.word, v.reading, v.easy, v.zh_tw, v.zh_cn, v.ko, v.th].join(" ").toLowerCase();
+    return hay.includes(q);
+  }).map(v => `
+    <tr>
+      <td>${v.no}</td>
+      <td><strong>${escapeHTML(v.word)}</strong></td>
+      <td>${escapeHTML(v.reading)}</td>
+      <td>${escapeHTML(v.easy)}</td>
+      <td>${escapeHTML(v.zh_tw)}</td>
+      <td>${escapeHTML(v.zh_cn)}</td>
+      <td>${escapeHTML(v.ko)}</td>
+      <td>${escapeHTML(v.th)}</td>
+    </tr>
+  `).join("");
+  $("listBody").innerHTML = rows;
+}
+
+$("openAllCards").addEventListener("click", () => {
+  document.querySelectorAll("details.flash").forEach(d => d.open = true);
+});
+$("closeAllCards").addEventListener("click", () => {
+  document.querySelectorAll("details.flash").forEach(d => d.open = false);
+});
+$("showAllQuizAnswers").addEventListener("click", () => {
+  document.querySelectorAll(".answerLine").forEach(el => el.classList.remove("hidden"));
+});
+$("hideAllQuizAnswers").addEventListener("click", () => {
+  document.querySelectorAll(".answerLine").forEach(el => el.classList.add("hidden"));
+  document.querySelectorAll(".hint").forEach(el => el.classList.add("hidden"));
+  document.querySelectorAll(".result").forEach(el => {
+    el.textContent = "";
+    el.className = "result";
+  });
+});
+$("clearQuiz").addEventListener("click", () => {
+  document.querySelectorAll(".quizInput").forEach(el => el.value = "");
+  document.querySelectorAll(".result").forEach(el => {
+    el.textContent = "";
+    el.className = "result";
+  });
+});
+$("search").addEventListener("input", e => renderList(e.target.value));
+
+renderCards();
+renderQuiz();
+renderList();
 </script>
 </body>
 </html>
