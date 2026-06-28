@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ショートショート「誘拐」語彙カードと読みクイズ</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#202124; --muted:#5f6368; --line:#dadce0; --accent:#2f5fd0; --accent2:#e8f0fe; --ok:#188038; --ng:#d93025; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"UD Digi Kyokasho N-R","UD デジタル 教科書体 N-R","Hiragino Sans","Yu Gothic",system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; }
+  header { padding:18px 14px 12px; text-align:center; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
+  h1 { margin:0; font-size:1.25rem; line-height:1.35; } .sub { margin-top:4px; color:var(--muted); font-size:.9rem; }
+  main { max-width:900px; margin:0 auto; padding:14px; }
+  .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+  .tabBtn, button { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:12px 10px; font-weight:700; font-size:1rem; cursor:pointer; }
+  .tabBtn.active { background:var(--accent); border-color:var(--accent); color:white; } .panel { display:none; } .panel.active { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px; box-shadow:0 4px 14px rgba(0,0,0,.05); }
+  .counter { color:var(--muted); font-weight:700; margin-bottom:8px; } .word { font-size:2.35rem; text-align:center; font-weight:800; margin:16px 0 8px; }
+  .reading { text-align:center; font-size:1.35rem; color:var(--accent); font-weight:800; margin-bottom:12px; }
+  .meaning { background:#f8fafd; border:1px solid var(--line); border-radius:14px; padding:12px; margin:10px 0; }
+  .langs { display:grid; gap:8px; margin-top:12px; } .langRow { display:grid; grid-template-columns:7.5em 1fr; gap:8px; align-items:start; border-bottom:1px dashed var(--line); padding-bottom:8px; }
+  .label { color:var(--muted); font-weight:700; } .controls { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  .primary { background:var(--accent); color:white; border-color:var(--accent); } .ghost { background:var(--accent2); border-color:var(--accent2); color:var(--accent); } .hidden { display:none; }
+  input[type="text"] { width:100%; font-size:1.35rem; padding:12px; border:2px solid var(--line); border-radius:14px; margin:12px 0; }
+  .result { font-size:1.05rem; font-weight:700; margin-top:8px; min-height:1.8em; } .ok { color:var(--ok); } .ng { color:var(--ng); } .small { color:var(--muted); font-size:.92rem; }
+  .listTools { display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:10px; } #search { font-size:1rem; margin:0; }
+  table { width:100%; border-collapse:collapse; background:var(--card); font-size:.92rem; } th,td { border:1px solid var(--line); padding:8px; vertical-align:top; } th { background:#f1f3f4; white-space:nowrap; } td:nth-child(4) { min-width:16em; }
+  .tableWrap { overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:var(--card); }
+  @media (max-width:640px) { header { position:static; } h1 { font-size:1.05rem; } .tabs { grid-template-columns:1fr; } .word { font-size:2rem; } .controls { grid-template-columns:1fr; } .langRow { grid-template-columns:6em 1fr; } main { padding:10px; } }
+</style>
+</head>
+<body>
+<header><h1>ショートショート「誘拐」語彙カードと読みクイズ</h1><div class="sub">読み・やさしい日本語・繁体字・簡体字・韓国語・タイ語</div></header>
+<main>
+  <div class="tabs"><button class="tabBtn active" data-tab="cards">語彙カード</button><button class="tabBtn" data-tab="quiz">読みクイズ</button><button class="tabBtn" data-tab="list">語彙リスト</button></div>
+  <section id="cards" class="panel active"><div class="card"><div class="counter" id="cardCounter"></div><div class="word" id="cardWord"></div><div id="cardAnswer" class="hidden"><div class="reading" id="cardReading"></div><div class="meaning" id="cardEasy"></div><div class="langs"><div class="langRow"><div class="label">繁体字</div><div id="cardTw"></div></div><div class="langRow"><div class="label">簡体字</div><div id="cardCn"></div></div><div class="langRow"><div class="label">韓国語</div><div id="cardKo"></div></div><div class="langRow"><div class="label">タイ語</div><div id="cardTh"></div></div></div></div><div class="controls"><button class="primary" id="showCard">答えを見る</button><button class="ghost" id="nextCard">次のカードへ</button></div></div></section>
+  <section id="quiz" class="panel"><div class="card"><div class="counter" id="quizCounter"></div><div class="small">次の漢字の読みを「ひらがな」で入力してください。</div><div class="word" id="quizWord"></div><input type="text" id="quizInput" placeholder="よみを入力"><div class="controls"><button class="primary" id="checkQuiz">答えを見る</button><button class="ghost" id="nextQuiz" disabled>次の問題へ</button></div><div class="result" id="quizResult"></div><div id="quizAnswer" class="hidden"><div class="reading" id="quizReading"></div><div class="meaning" id="quizEasy"></div></div></div></section>
+  <section id="list" class="panel"><div class="listTools"><input type="text" id="search" placeholder="語彙・読み・意味・翻訳を検索"></div><div class="tableWrap"><table><thead><tr><th>No.</th><th>語彙</th><th>読み</th><th>やさしい日本語</th><th>繁体字</th><th>簡体字</th><th>韓国語</th><th>タイ語</th></tr></thead><tbody id="listBody"></tbody></table></div></section>
+</main>
+<script>
+const vocab = [
+  {
+    "no": "①",
+    "word": "誘拐",
+    "reading": "ゆうかい",
+    "easy": "人をむりやり連れて行くこと。特に、子どもなどを連れ去ること。",
+    "zh_tw": "綁架／誘拐",
+    "zh_cn": "绑架／诱拐",
+    "ko": "유괴",
+    "th": "การลักพาตัว"
+  },
+  {
+    "no": "②",
+    "word": "博士",
+    "reading": "はかせ",
+    "easy": "学問や研究にくわしい人。ここでは研究者の呼び名。",
+    "zh_tw": "博士；學者",
+    "zh_cn": "博士；学者",
+    "ko": "박사",
+    "th": "ด็อกเตอร์ / นักวิชาการ"
+  },
+  {
+    "no": "③",
+    "word": "（電話が）鳴る",
+    "reading": "なる",
+    "easy": "電話やベルなどが音を出す。",
+    "zh_tw": "（電話）響；響起",
+    "zh_cn": "（电话）响；响起",
+    "ko": "（전화가）울리다",
+    "th": "(โทรศัพท์) ดัง"
+  },
+  {
+    "no": "④",
+    "word": "奥",
+    "reading": "おく",
+    "easy": "中の深いところ。ここでは受話器の向こう側。",
+    "zh_tw": "深處；裡面深處",
+    "zh_cn": "深处；里面深处",
+    "ko": "안쪽；깊은 곳",
+    "th": "ด้านในลึก ๆ"
+  },
+  {
+    "no": "⑤",
+    "word": "受話器",
+    "reading": "じゅわき",
+    "easy": "電話で、耳と口に近づけて使う部分。",
+    "zh_tw": "聽筒",
+    "zh_cn": "听筒",
+    "ko": "수화기",
+    "th": "หูโทรศัพท์"
+  },
+  {
+    "no": "⑥",
+    "word": "漆黒",
+    "reading": "しっこく",
+    "easy": "とても深い黒。まっ黒なこと。",
+    "zh_tw": "漆黑；一片黑暗",
+    "zh_cn": "漆黑；一片黑暗",
+    "ko": "칠흑；새까만 어둠",
+    "th": "สีดำสนิท / ความมืดสนิท"
+  },
+  {
+    "no": "⑦",
+    "word": "ご主人",
+    "reading": "ごしゅじん",
+    "easy": "相手の夫や家の主人をていねいに言う言い方。ここでは電話に出る本人を確認する言い方。",
+    "zh_tw": "您先生；主人",
+    "zh_cn": "您先生；主人",
+    "ko": "주인어른；남편분",
+    "th": "คุณเจ้าของบ้าน / สามีของคุณ"
+  },
+  {
+    "no": "⑧",
+    "word": "用件",
+    "reading": "ようけん",
+    "easy": "伝えたいこと。用事の内容。",
+    "zh_tw": "事情；來意",
+    "zh_cn": "事情；来意",
+    "ko": "용건",
+    "th": "ธุระ / เรื่องที่ต้องการพูด"
+  },
+  {
+    "no": "⑨",
+    "word": "察する",
+    "reading": "さっする",
+    "easy": "はっきり言われなくても、相手の気持ちや事情を考えてわかる。",
+    "zh_tw": "察覺；推察",
+    "zh_cn": "察觉；推察",
+    "ko": "짐작하다；헤아리다",
+    "th": "สังเกตเข้าใจ / คาดเดาได้"
+  },
+  {
+    "no": "⑩",
+    "word": "相手",
+    "reading": "あいて",
+    "easy": "話したり、行動をやりとりしたりする人。",
+    "zh_tw": "對方",
+    "zh_cn": "对方",
+    "ko": "상대；상대방",
+    "th": "อีกฝ่าย / คู่สนทนา"
+  },
+  {
+    "no": "⑪",
+    "word": "平然",
+    "reading": "へいぜん",
+    "easy": "あわてたり心配したりしないで、落ち着いている様子。",
+    "zh_tw": "泰然自若；若無其事",
+    "zh_cn": "泰然自若；若无其事",
+    "ko": "태연함",
+    "th": "นิ่งเฉย / สงบอย่างไม่สะทกสะท้าน"
+  },
+  {
+    "no": "⑫",
+    "word": "連れ去る",
+    "reading": "つれさる",
+    "easy": "人をむりやり、または勝手に別の場所へ連れて行く。",
+    "zh_tw": "帶走；擄走",
+    "zh_cn": "带走；掳走",
+    "ko": "끌고 가다；납치해 가다",
+    "th": "พาตัวไป / ลักพาตัวไป"
+  },
+  {
+    "no": "⑬",
+    "word": "雑誌",
+    "reading": "ざっし",
+    "easy": "いろいろな記事がのっていて、定期的に出る本。",
+    "zh_tw": "雜誌",
+    "zh_cn": "杂志",
+    "ko": "잡지",
+    "th": "นิตยสาร"
+  },
+  {
+    "no": "⑭",
+    "word": "科学者",
+    "reading": "かがくしゃ",
+    "easy": "科学を研究する人。",
+    "zh_tw": "科學家",
+    "zh_cn": "科学家",
+    "ko": "과학자",
+    "th": "นักวิทยาศาสตร์"
+  },
+  {
+    "no": "⑮",
+    "word": "現実",
+    "reading": "げんじつ",
+    "easy": "本当に起こっていること。事実。",
+    "zh_tw": "現實",
+    "zh_cn": "现实",
+    "ko": "현실",
+    "th": "ความเป็นจริง"
+  },
+  {
+    "no": "⑯",
+    "word": "認める",
+    "reading": "みとめる",
+    "easy": "本当だと受け入れる。",
+    "zh_tw": "承認；認可",
+    "zh_cn": "承认；认可",
+    "ko": "인정하다",
+    "th": "ยอมรับ"
+  },
+  {
+    "no": "⑰",
+    "word": "尊敬",
+    "reading": "そんけい",
+    "easy": "すばらしいと思って、大切に思うこと。",
+    "zh_tw": "尊敬",
+    "zh_cn": "尊敬",
+    "ko": "존경",
+    "th": "ความเคารพนับถือ"
+  },
+  {
+    "no": "⑱",
+    "word": "響き",
+    "reading": "ひびき",
+    "easy": "声や音から感じられる様子。ここでは声の感じ。",
+    "zh_tw": "聲音的感覺；語氣",
+    "zh_cn": "声音的感觉；语气",
+    "ko": "울림；어감",
+    "th": "น้ำเสียง / ความก้องของเสียง"
+  },
+  {
+    "no": "⑲",
+    "word": "警察",
+    "reading": "けいさつ",
+    "easy": "事件や事故を調べ、人々の安全を守る組織。",
+    "zh_tw": "警察",
+    "zh_cn": "警察",
+    "ko": "경찰",
+    "th": "ตำรวจ"
+  },
+  {
+    "no": "⑳",
+    "word": "届ける",
+    "reading": "とどける",
+    "easy": "知らせる。ここでは警察に事件を知らせる。",
+    "zh_tw": "報案；通報",
+    "zh_cn": "报案；通报",
+    "ko": "신고하다",
+    "th": "แจ้งความ / แจ้งให้ทราบ"
+  },
+  {
+    "no": "㉑",
+    "word": "万一",
+    "reading": "まんいち",
+    "easy": "もしものこと。とても小さい可能性だが、起こるかもしれないこと。",
+    "zh_tw": "萬一",
+    "zh_cn": "万一",
+    "ko": "만일；만약",
+    "th": "ในกรณีฉุกเฉิน / เผื่อว่า"
+  },
+  {
+    "no": "㉒",
+    "word": "傷つける",
+    "reading": "きずつける",
+    "easy": "体や心にきずをつける。けがをさせる。",
+    "zh_tw": "傷害；弄傷",
+    "zh_cn": "伤害；弄伤",
+    "ko": "다치게 하다；상처 주다",
+    "th": "ทำร้าย / ทำให้บาดเจ็บ"
+  },
+  {
+    "no": "㉓",
+    "word": "取引き",
+    "reading": "とりひき",
+    "easy": "条件を出し合って、ものや情報などを交換すること。",
+    "zh_tw": "交易；談條件",
+    "zh_cn": "交易；谈条件",
+    "ko": "거래",
+    "th": "การเจรจาแลกเปลี่ยน / การทำข้อตกลง"
+  },
+  {
+    "no": "㉔",
+    "word": "要求",
+    "reading": "ようきゅう",
+    "easy": "相手に、こうしてほしいとはっきり求めること。",
+    "zh_tw": "要求",
+    "zh_cn": "要求",
+    "ko": "요구",
+    "th": "การเรียกร้อง / ข้อเรียกร้อง"
+  },
+  {
+    "no": "㉕",
+    "word": "罪",
+    "reading": "つみ",
+    "easy": "法律や道徳に反する悪い行い。",
+    "zh_tw": "罪；罪行",
+    "zh_cn": "罪；罪行",
+    "ko": "죄",
+    "th": "ความผิด / อาชญากรรม"
+  },
+  {
+    "no": "㉖",
+    "word": "設計図",
+    "reading": "せっけいず",
+    "easy": "機械や建物などを作るための図。",
+    "zh_tw": "設計圖",
+    "zh_cn": "设计图",
+    "ko": "설계도",
+    "th": "แบบแปลน / แผนผังการออกแบบ"
+  },
+  {
+    "no": "㉗",
+    "word": "困る",
+    "reading": "こまる",
+    "easy": "どうしたらよいかわからなくて、苦しい気持ちになる。",
+    "zh_tw": "為難；困擾",
+    "zh_cn": "为难；困扰",
+    "ko": "곤란하다；난처하다",
+    "th": "ลำบากใจ / เดือดร้อน"
+  },
+  {
+    "no": "㉘",
+    "word": "勝手",
+    "reading": "かって",
+    "easy": "自分の都合だけを考えて行動すること。",
+    "zh_tw": "任性；自私",
+    "zh_cn": "任性；自私",
+    "ko": "제멋대로임；이기적임",
+    "th": "เอาแต่ใจ / ทำตามใจตนเอง"
+  },
+  {
+    "no": "㉙",
+    "word": "世の悪",
+    "reading": "よのあく",
+    "easy": "社会の中にある悪いことや悪い人。",
+    "zh_tw": "世間的邪惡；社會上的惡",
+    "zh_cn": "世间的邪恶；社会上的恶",
+    "ko": "세상의 악",
+    "th": "ความชั่วร้ายในสังคม"
+  },
+  {
+    "no": "㉚",
+    "word": "（金の）額",
+    "reading": "がく",
+    "easy": "お金の量。金額。",
+    "zh_tw": "金額",
+    "zh_cn": "金额",
+    "ko": "금액",
+    "th": "จำนวนเงิน"
+  },
+  {
+    "no": "㉛",
+    "word": "望み通り",
+    "reading": "のぞみどおり",
+    "easy": "希望したとおり。願ったとおり。",
+    "zh_tw": "如願；照希望的那樣",
+    "zh_cn": "如愿；照希望的那样",
+    "ko": "바라는 대로",
+    "th": "ตามที่ต้องการ"
+  },
+  {
+    "no": "㉜",
+    "word": "研究",
+    "reading": "けんきゅう",
+    "easy": "よく調べたり考えたりして、新しいことを明らかにすること。",
+    "zh_tw": "研究",
+    "zh_cn": "研究",
+    "ko": "연구",
+    "th": "การวิจัย / การศึกษาอย่างลึกซึ้ง"
+  },
+  {
+    "no": "㉝",
+    "word": "証拠",
+    "reading": "しょうこ",
+    "easy": "本当だと示すためのもの。",
+    "zh_tw": "證據",
+    "zh_cn": "证据",
+    "ko": "증거",
+    "th": "หลักฐาน"
+  },
+  {
+    "no": "㉞",
+    "word": "欲",
+    "reading": "よく",
+    "easy": "何かがほしい、したいと思う気持ち。",
+    "zh_tw": "慾望；貪念",
+    "zh_cn": "欲望；贪念",
+    "ko": "욕심；욕망",
+    "th": "ความอยาก / ความโลภ"
+  },
+  {
+    "no": "㉟",
+    "word": "生かす",
+    "reading": "いかす",
+    "easy": "命を助ける。殺さずにおく。",
+    "zh_tw": "讓……活著；饒命",
+    "zh_cn": "让……活着；饶命",
+    "ko": "살려 두다；살리다",
+    "th": "ไว้ชีวิต / ทำให้มีชีวิตอยู่"
+  },
+  {
+    "no": "㊱",
+    "word": "興奮",
+    "reading": "こうふん",
+    "easy": "気持ちが高ぶって、落ち着かなくなること。",
+    "zh_tw": "興奮；激動",
+    "zh_cn": "兴奋；激动",
+    "ko": "흥분",
+    "th": "ความตื่นเต้น / ความกระวนกระวาย"
+  },
+  {
+    "no": "㊲",
+    "word": "賢明",
+    "reading": "けんめい",
+    "easy": "よく考えて、正しく判断できること。",
+    "zh_tw": "明智",
+    "zh_cn": "明智",
+    "ko": "현명함",
+    "th": "ฉลาดรอบคอบ / มีวิจารณญาณ"
+  },
+  {
+    "no": "㊳",
+    "word": "坊や",
+    "reading": "ぼうや",
+    "easy": "小さい男の子を親しんで言う言い方。",
+    "zh_tw": "小男孩；小寶貝",
+    "zh_cn": "小男孩；小宝贝",
+    "ko": "아가；꼬마 남자아이",
+    "th": "เด็กผู้ชายตัวน้อย / หนูน้อย"
+  },
+  {
+    "no": "㊴",
+    "word": "長椅子",
+    "reading": "ながいす",
+    "easy": "何人かがすわれる、横に長いいす。",
+    "zh_tw": "長椅",
+    "zh_cn": "长椅",
+    "ko": "긴 의자",
+    "th": "ม้านั่งยาว / โซฟายาว"
+  },
+  {
+    "no": "㊵",
+    "word": "泣き声",
+    "reading": "なきごえ",
+    "easy": "泣く時に出る声。",
+    "zh_tw": "哭聲",
+    "zh_cn": "哭声",
+    "ko": "울음소리",
+    "th": "เสียงร้องไห้"
+  },
+  {
+    "no": "㊶",
+    "word": "神経",
+    "reading": "しんけい",
+    "easy": "体の中で、感じたり動かしたりするためのしくみ。",
+    "zh_tw": "神經",
+    "zh_cn": "神经",
+    "ko": "신경",
+    "th": "เส้นประสาท / ระบบประสาท"
+  },
+  {
+    "no": "㊷",
+    "word": "敏感",
+    "reading": "びんかん",
+    "easy": "小さな刺激や変化にもすぐ反応すること。",
+    "zh_tw": "敏感",
+    "zh_cn": "敏感",
+    "ko": "민감함",
+    "th": "ไวต่อสิ่งกระตุ้น / อ่อนไหว"
+  },
+  {
+    "no": "㊸",
+    "word": "癖",
+    "reading": "くせ",
+    "easy": "その人やものにいつも見られる特徴や習慣。",
+    "zh_tw": "習慣；毛病",
+    "zh_cn": "习惯；毛病",
+    "ko": "버릇；습관",
+    "th": "นิสัยติดตัว / ลักษณะเฉพาะ"
+  },
+  {
+    "no": "㊹",
+    "word": "窓",
+    "reading": "まど",
+    "easy": "部屋の壁にあり、外を見たり空気を入れたりするところ。",
+    "zh_tw": "窗戶",
+    "zh_cn": "窗户",
+    "ko": "창문",
+    "th": "หน้าต่าง"
+  },
+  {
+    "no": "㊺",
+    "word": "爆発音",
+    "reading": "ばくはつおん",
+    "easy": "爆発した時に出る大きな音。",
+    "zh_tw": "爆炸聲",
+    "zh_cn": "爆炸声",
+    "ko": "폭발음",
+    "th": "เสียงระเบิด"
+  },
+  {
+    "no": "㊻",
+    "word": "響く",
+    "reading": "ひびく",
+    "easy": "音が大きく広がって聞こえる。",
+    "zh_tw": "響起；迴響",
+    "zh_cn": "响起；回响",
+    "ko": "울려 퍼지다",
+    "th": "ดังก้อง / สะท้อนก้อง"
+  },
+  {
+    "no": "㊼",
+    "word": "引き金",
+    "reading": "ひきがね",
+    "easy": "銃などを動かすために指で引く部分。ここでは罠を動かすきっかけ。",
+    "zh_tw": "扳機；觸發裝置",
+    "zh_cn": "扳机；触发装置",
+    "ko": "방아쇠",
+    "th": "ไกปืน / ตัวกระตุ้น"
+  },
+  {
+    "no": "㊽",
+    "word": "悪人",
+    "reading": "あくにん",
+    "easy": "悪いことをする人。",
+    "zh_tw": "壞人；惡人",
+    "zh_cn": "坏人；恶人",
+    "ko": "악인；나쁜 사람",
+    "th": "คนชั่ว / คนร้าย"
+  }
+];
+let cardIndex=0, quizIndex=0, answered=false; const $=id=>document.getElementById(id);
+document.querySelectorAll('.tabBtn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tabBtn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));btn.classList.add('active');$(btn.dataset.tab).classList.add('active');}));
+function renderCard(){const v=vocab[cardIndex];$('cardCounter').textContent=`${v.no} / ${vocab.length}`;$('cardWord').textContent=v.word;$('cardReading').textContent=v.reading;$('cardEasy').textContent=v.easy;$('cardTw').textContent=v.zh_tw;$('cardCn').textContent=v.zh_cn;$('cardKo').textContent=v.ko;$('cardTh').textContent=v.th;$('cardAnswer').classList.add('hidden');$('showCard').textContent='答えを見る';}
+$('showCard').addEventListener('click',()=>{$('cardAnswer').classList.toggle('hidden');$('showCard').textContent=$('cardAnswer').classList.contains('hidden')?'答えを見る':'答えを隠す';});
+$('nextCard').addEventListener('click',()=>{cardIndex=(cardIndex+1)%vocab.length;renderCard();});
+function renderQuiz(){const v=vocab[quizIndex];answered=false;$('quizCounter').textContent=`${v.no} / ${vocab.length}`;$('quizWord').textContent=v.word;$('quizInput').value='';$('quizResult').textContent='';$('quizResult').className='result';$('quizAnswer').classList.add('hidden');$('quizReading').textContent='';$('quizEasy').textContent='';$('nextQuiz').disabled=true;$('quizInput').focus();}
+function normalize(s){return s.trim().replace(/\s+/g,'').replace(/[ァ-ン]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));}
+$('checkQuiz').addEventListener('click',()=>{const v=vocab[quizIndex];const input=normalize($('quizInput').value);if(!input){$('quizResult').textContent='読みを入力してから答えを見てください。';$('quizResult').className='result ng';return;}if(input===normalize(v.reading)){$('quizResult').textContent='正解です。';$('quizResult').className='result ok';}else{$('quizResult').textContent='答えを確認しましょう。';$('quizResult').className='result ng';}$('quizReading').textContent=`読み：${v.reading}`;$('quizEasy').textContent=v.easy;$('quizAnswer').classList.remove('hidden');$('nextQuiz').disabled=false;answered=true;});
+$('nextQuiz').addEventListener('click',()=>{if(!answered)return;quizIndex=(quizIndex+1)%vocab.length;renderQuiz();});$('quizInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('checkQuiz').click();});
+function renderList(filter=''){const q=filter.trim().toLowerCase();const rows=vocab.filter(v=>[v.no,v.word,v.reading,v.easy,v.zh_tw,v.zh_cn,v.ko,v.th].join(' ').toLowerCase().includes(q)).map(v=>`<tr><td>${v.no}</td><td><strong>${v.word}</strong></td><td>${v.reading}</td><td>${v.easy}</td><td>${v.zh_tw}</td><td>${v.zh_cn}</td><td>${v.ko}</td><td>${v.th}</td></tr>`).join('');$('listBody').innerHTML=rows;}
+$('search').addEventListener('input',e=>renderList(e.target.value));renderCard();renderQuiz();renderList();
+</script>
+</body>
+</html>
